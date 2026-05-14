@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grammar Quiz — Upper-Intermediate</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --primary: #4f46e5;
+    --primary-light: #eef2ff;
+    --success: #10b981;
+    --success-light: #d1fae5;
+    --success-dark: #065f46;
+    --danger: #ef4444;
+    --danger-light: #fee2e2;
+    --danger-dark: #991b1b;
+    --warning: #f59e0b;
+    --warning-light: #fef3c7;
+    --warning-dark: #92400e;
+    --gray-50: #f9fafb;
+    --gray-100: #f3f4f6;
+    --gray-200: #e5e7eb;
+    --gray-300: #d1d5db;
+    --gray-500: #6b7280;
+    --gray-700: #374151;
+    --gray-900: #111827;
+  }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    background: linear-gradient(135deg, #f5f3ff 0%, #ede9fe 50%, #dbeafe 100%);
+    min-height: 100vh;
+    color: var(--gray-900);
+    padding: 24px 16px;
+    line-height: 1.5;
+  }
+
+  .container {
+    max-width: 920px;
+    margin: 0 auto;
+  }
+
+  header {
+    background: white;
+    padding: 28px 32px;
+    border-radius: 18px;
+    box-shadow: 0 10px 30px rgba(79, 70, 229, 0.08), 0 1px 3px rgba(0,0,0,0.04);
+    margin-bottom: 24px;
+    position: sticky;
+    top: 16px;
+    z-index: 100;
+    backdrop-filter: blur(10px);
+  }
+
+  h1 {
+    font-size: 26px;
+    margin-bottom: 6px;
+    color: var(--gray-900);
+    font-weight: 700;
+    letter-spacing: -0.5px;
+  }
+
+  .subtitle {
+    color: var(--gray-500);
+    font-size: 14px;
+    margin-bottom: 18px;
+  }
+
+  .score-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .score-card {
+    flex: 1;
+    min-width: 140px;
+    background: var(--primary-light);
+    padding: 14px 18px;
+    border-radius: 12px;
+    border-left: 4px solid var(--primary);
+  }
+
+  .score-card.success { background: var(--success-light); border-left-color: var(--success); }
+  .score-card.warning { background: var(--warning-light); border-left-color: var(--warning); }
+
+  .score-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--gray-500);
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+
+  .score-value {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--gray-900);
+  }
+
+  .score-value .max {
+    color: var(--gray-500);
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  .reset-btn {
+    background: var(--danger);
+    color: white;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 13px;
+    font-family: inherit;
+    transition: all 0.15s;
+    box-shadow: 0 2px 6px rgba(239,68,68,0.2);
+  }
+  .reset-btn:hover { background: #dc2626; transform: translateY(-1px); box-shadow: 0 4px 10px rgba(239,68,68,0.3); }
+  .reset-btn:active { transform: translateY(0); }
+
+  .progress-track {
+    height: 6px;
+    background: var(--gray-100);
+    border-radius: 3px;
+    margin-top: 16px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--primary), var(--success));
+    width: 0%;
+    transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    border-radius: 3px;
+  }
+
+  section.section {
+    background: white;
+    padding: 28px 32px;
+    border-radius: 18px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.04);
+    margin-bottom: 22px;
+  }
+
+  h2 {
+    color: var(--gray-900);
+    font-size: 20px;
+    font-weight: 700;
+    padding-bottom: 12px;
+    margin-bottom: 22px;
+    border-bottom: 2px solid var(--primary-light);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  h2::before {
+    content: '';
+    width: 6px;
+    height: 24px;
+    background: var(--primary);
+    border-radius: 3px;
+  }
+
+  .question {
+    margin-bottom: 22px;
+    padding: 20px 22px;
+    background: var(--gray-50);
+    border-radius: 14px;
+    border: 1px solid var(--gray-200);
+    transition: all 0.3s;
+  }
+  .question:last-child { margin-bottom: 0; }
+  .question.solved {
+    background: var(--success-light);
+    border-color: var(--success);
+  }
+  .question.locked-partial {
+    background: var(--warning-light);
+    border-color: var(--warning);
+  }
+
+  .q-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+
+  .q-number {
+    background: var(--gray-700);
+    color: white;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 6px;
+    flex-shrink: 0;
+  }
+  .question.solved .q-number { background: var(--success); }
+
+  .q-score {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--gray-500);
+    background: white;
+    padding: 4px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--gray-200);
+  }
+  .q-score.earned { color: var(--success-dark); border-color: var(--success); background: white; }
+  .q-score.partial { color: var(--warning-dark); border-color: var(--warning); }
+
+  .q-text {
+    font-size: 15px;
+    margin-bottom: 14px;
+    color: var(--gray-900);
+    line-height: 1.6;
+    white-space: pre-line;
+  }
+
+  .options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  @media (max-width: 640px) {
+    .options { grid-template-columns: 1fr; }
+  }
+
+  .option {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    background: white;
+    border: 2px solid var(--gray-200);
+    border-radius: 10px;
+    cursor: pointer;
+    text-align: left;
+    font-size: 14px;
+    font-family: inherit;
+    color: var(--gray-700);
+    transition: all 0.15s;
+    width: 100%;
+  }
+
+  .option:hover:not(:disabled) {
+    border-color: var(--primary);
+    background: var(--primary-light);
+    transform: translateY(-1px);
+  }
+  .option:disabled { cursor: not-allowed; }
+
+  .option.correct {
+    background: var(--success-light);
+    border-color: var(--success);
+    color: var(--success-dark);
+    font-weight: 600;
+  }
+  .option.incorrect {
+    background: var(--danger-light);
+    border-color: var(--danger);
+    color: var(--danger-dark);
+    text-decoration: line-through;
+    opacity: 0.75;
+  }
+
+  .opt-letter {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    background: var(--gray-100);
+    color: var(--gray-700);
+    border-radius: 50%;
+    font-size: 12px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .option.correct .opt-letter { background: var(--success); color: white; }
+  .option.incorrect .opt-letter { background: var(--danger); color: white; }
+  .option:hover:not(:disabled) .opt-letter { background: var(--primary); color: white; }
+
+  .opt-text { flex: 1; }
+
+  .feedback {
+    margin-top: 12px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    display: none;
+    align-items: center;
+    gap: 8px;
+  }
+  .feedback.show { display: flex; animation: slideIn 0.25s ease; }
+  .feedback.correct { background: var(--success-light); color: var(--success-dark); }
+  .feedback.incorrect { background: var(--warning-light); color: var(--warning-dark); }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .completion-banner {
+    background: linear-gradient(135deg, var(--success), #059669);
+    color: white;
+    padding: 30px;
+    border-radius: 18px;
+    text-align: center;
+    margin-bottom: 22px;
+    display: none;
+    box-shadow: 0 10px 30px rgba(16,185,129,0.25);
+  }
+  .completion-banner.show { display: block; animation: slideIn 0.5s ease; }
+  .completion-banner h3 { font-size: 24px; margin-bottom: 8px; }
+  .completion-banner p { font-size: 16px; opacity: 0.95; }
+  .completion-banner .final-score {
+    font-size: 36px;
+    font-weight: 800;
+    margin: 12px 0;
+  }
+
+  footer {
+    text-align: center;
+    padding: 20px;
+    color: var(--gray-500);
+    font-size: 13px;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>Grammar Quiz — Upper-Intermediate</h1>
+    <p class="subtitle">Choose the correct answer. Each question is worth 1 point. Every wrong attempt deducts 0.25 points from that question.</p>
+    <div class="score-bar">
+      <div class="score-card success">
+        <div class="score-label">Score</div>
+        <div class="score-value"><span id="currentScore">0.00</span> <span class="max">/ 70</span></div>
+      </div>
+      <div class="score-card">
+        <div class="score-label">Answered</div>
+        <div class="score-value"><span id="answeredCount">0</span> <span class="max">/ 70</span></div>
+      </div>
+      <div class="score-card warning">
+        <div class="score-label">Wrong attempts</div>
+        <div class="score-value"><span id="wrongCount">0</span></div>
+      </div>
+      <button class="reset-btn" onclick="resetQuiz()">Reset Quiz</button>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+  </header>
+
+  <div class="completion-banner" id="completionBanner">
+    <h3>Quiz Completed!</h3>
+    <div class="final-score"><span id="finalScore">0.00</span> / 70</div>
+    <p id="finalMessage">Great job!</p>
+  </div>
+
+  <main id="quizContainer"></main>
+
+  <footer>Designed for upper-intermediate English students.</footer>
+</div>
+
+<script>
+const quizData = [
+  {
+    title: "Section I: Tenses",
+    questions: [
+      { q: "I ______ my keys somewhere, and now I can't find them.", o: ["lost", "have lost", "had lost", "was losing"], a: 1 },
+      { q: "She ______ in three different countries before she settled here in 2010.", o: ["lived", "has lived", "lives", "had lived"], a: 3 },
+      { q: "By the time the movie started, we ______ our seats.", o: ["found", "have found", "had found", "find"], a: 2 },
+      { q: "By the time her friend called, she ______ the report and gone out for dinner.", o: ["finished", "finishes", "had finished", "was finishing"], a: 2 },
+      { q: "Yesterday, I ______ a letter to my friend.", o: ["write", "wrote", "have written", "had written"], a: 1 },
+      { q: "Last weekend, we ______ to the beach and enjoyed the sun.", o: ["go", "went", "have gone", "are going"], a: 1 },
+      { q: "At this moment, the children ______ in the park.", o: ["play", "are playing", "played", "have played"], a: 1 },
+      { q: "Right now, the architect ______ the plans for the new building.", o: ["drafts", "is drafting", "drafted", "has drafted"], a: 1 },
+      { q: "Every morning, the train ______ at exactly 7:45 AM.", o: ["departs", "departed", "is departing", "has departed"], a: 0 },
+      { q: "She ______ her bike to work every day.", o: ["rides", "rode", "is riding", "has ridden"], a: 0 },
+      { q: "They ______ for hours, yet they still haven't solved the puzzle.", o: ["studied", "have studied", "have been studying", "are studying"], a: 2 },
+      { q: "I ______ here since you left.", o: ["waited", "have waited", "had waited", "have been waiting"], a: 3 },
+      { q: "I think the new policy ______ have a significant impact on the team.", o: ["has", "will have", "is having", "had had"], a: 1 },
+      { q: "Look! The train ______ at the station any moment now.", o: ["arrives", "was arriving", "will arrive", "had arrived"], a: 2 },
+      { q: "After booking the flight, Maria ______ visit her parents next weekend.", o: ["visits", "is going to visit", "visited", "has visited"], a: 1 },
+      { q: "Heavy clouds are gathering; it ______ shortly.", o: ["rains", "is going to rain", "rained", "has rained"], a: 1 },
+      { q: "Every summer, my grandfather ______ tell us amazing stories before bed.", o: ["did", "was going to", "would", "has"], a: 2 },
+      { q: "If I won the lottery, I ______ travel around the world.", o: ["will", "would", "did", "am going to"], a: 1 },
+      { q: "I ______ work night shifts before I changed my job.", o: ["used to", "use to", "am used to", "was used to"], a: 0 },
+      { q: "He ______ eat so much junk food when he was younger.", o: ["used to", "uses to", "is used to", "did used to"], a: 0 }
+    ]
+  },
+  {
+    title: "Section II: Quantifiers",
+    questions: [
+      { q: "______ elephant can weigh over 5,000 kg.", o: ["A", "An", "Some", "Few"], a: 1 },
+      { q: "Unfortunately, there isn't ______ milk left in the fridge.", o: ["any", "some", "a lot of", "few"], a: 0 },
+      { q: "Only ______ students understood the complex theory explained in the lecture.", o: ["few", "a lot of", "some", "little"], a: 0 },
+      { q: "Fortunately, after the inspection, there were ______ safety violations found in the factory at all.", o: ["some", "few", "no", "little"], a: 2 },
+      { q: "Don't worry; there is ______ chance of rain tomorrow, so we can go ahead with the picnic.", o: ["little", "any", "some", "a lot of"], a: 0 },
+      { q: "Could I have ______ sugar in my tea, please?", o: ["a/an", "some", "any", "no"], a: 1 },
+      { q: "She has ______ experience in software development, which impressed the interviewers.", o: ["a lot of", "few", "little", "any"], a: 0 },
+      { q: "_______ apples did you buy at the market?", o: ["How much", "How many", "A few", "Some"], a: 1 },
+      { q: "_______ water do you drink per day?", o: ["How many", "How much", "Some", "A lot of"], a: 1 },
+      { q: "______ university in this city has the highest ranking, according to the latest survey.", o: ["A", "An", "Some", "Few"], a: 0 }
+    ]
+  },
+  {
+    title: "Section III: Comparatives and Superlatives",
+    questions: [
+      { q: "This test is ______ than the previous one in difficulty.", o: ["more challenging", "most challenging", "as challenging as", "challenging"], a: 0 },
+      { q: "Among all the candidates, she is the ______ communicator.", o: ["better", "best", "more good", "as good as"], a: 1 },
+      { q: "Of all the restaurants in town, that one serves the ______ food.", o: ["bad", "worse", "worst", "as bad as"], a: 2 },
+      { q: "Her new novel is ______ engaging as her previous work.", o: ["less", "as", "more", "most"], a: 1 },
+      { q: "Of all the students, Mark answered the question in the ______ time.", o: ["less", "little", "least", "fewer"], a: 2 },
+      { q: "Your solution is much ______ efficient than mine, so we should definitely use yours.", o: ["more", "most", "as", "less"], a: 0 },
+      { q: "Compared to last year, the company's profits are ______.", o: ["higher", "highest", "as high as", "more high"], a: 0 },
+      { q: "Of the two proposals, the first is ______ convincing.", o: ["more", "most", "as much", "very"], a: 0 },
+      { q: "Your explanation is not ______ detailed as his.", o: ["as", "more", "most", "less"], a: 0 },
+      { q: "Of all my colleagues, John is ______ at keeping his office organized.", o: ["less organized", "more organized", "the most organized", "as organized as"], a: 2 }
+    ]
+  },
+  {
+    title: "Section IV: Conditionals",
+    questions: [
+      { q: "If you mix red and blue, you ______ purple.", o: ["gets", "get", "got", "will get"], a: 1 },
+      { q: "If water reaches 100°C, it ______.", o: ["boil", "boils", "boiled", "will boil"], a: 1 },
+      { q: "If it ______ tomorrow, we will cancel the picnic.", o: ["rains", "rained", "is raining", "will rain"], a: 0 },
+      { q: "If I finish my work early, I ______ to the party.", o: ["go", "would go", "will go", "went"], a: 2 },
+      { q: "If I ______ a million dollars, I would travel around the world.", o: ["had", "have", "will have", "would have"], a: 0 },
+      { q: "If she were more confident, she ______ apply for that job.", o: ["did", "would", "will", "has"], a: 1 },
+      { q: "If he ______ earlier, he wouldn't have missed the train.", o: ["left", "has left", "had left", "would leave"], a: 2 },
+      { q: "If we ______ more time, we would have visited the museum.", o: ["had", "had had", "have", "would have"], a: 1 },
+      { q: "If I ______ about the traffic jam, I would be arriving on time now.", o: ["know", "knew", "had known", "have known"], a: 2 },
+      { q: "If they ______ the necessary permits, the event will take place as scheduled.", o: ["obtain", "obtained", "will obtain", "had obtained"], a: 0 }
+    ]
+  },
+  {
+    title: "Section V: Passive Voice",
+    questions: [
+      { q: "The annual report ______ prepared by the committee every year.", o: ["prepares", "is prepared", "was prepared", "has been prepared"], a: 1 },
+      { q: "All the proposals ______ last week before the deadline.", o: ["are reviewed", "were reviewed", "review", "are being reviewed"], a: 1 },
+      { q: "Right now, the new bridge ______ by engineers on-site.", o: ["is being built", "is built", "was built", "are being built"], a: 0 },
+      { q: "While we were waiting, the documents ______ by the secretary.", o: ["are being prepared", "were being prepared", "was being prepared", "have been prepared"], a: 1 },
+      { q: "The new product line ______ in several countries already.", o: ["has launched", "has been launched", "is being launched", "launches"], a: 1 },
+      { q: "The contract ______ by the board of directors tomorrow.", o: ["is signed", "was signed", "will be signed", "is being signed"], a: 2 },
+      { q: "By the time the meeting started, all the documents ______.", o: ["were prepared", "had been prepared", "are prepared", "have been prepared"], a: 1 },
+      { q: "All visitors' names ______ at the front desk before they can enter the building.", o: ["must register", "must be registered", "should registered", "should be registered"], a: 1 },
+      { q: "Yesterday, the package ______ at 5 p.m. after a delay.", o: ["is delivered", "was delivered", "has been delivered", "had been delivered"], a: 1 },
+      { q: "Last week, my wallet ______ while I was shopping at the mall.", o: ["is stolen", "got stolen", "was stolen", "had been stolen"], a: 2 }
+    ]
+  },
+  {
+    title: "Section VI: Reported Speech",
+    questions: [
+      { q: 'Direct: "I love chocolate," said Jane.\nReported: Jane said that she ______ chocolate.', o: ["loves", "loved", "has loved", "had loved"], a: 1 },
+      { q: 'Direct: "I will help you tomorrow," said Peter.\nReported: Peter said that he ______ help me the next day.', o: ["will help", "would help", "is going to help", "has helped"], a: 1 },
+      { q: 'Direct: "I have finished my work," said Linda.\nReported: Linda said that she ______ her work.', o: ["has finished", "had finished", "finished", "has been finishing"], a: 1 },
+      { q: 'Direct: "I was reading a book when you called," said Robert.\nReported: Robert said that he ______ a book when I called.', o: ["was reading", "had been reading", "had read", "has been reading"], a: 1 },
+      { q: 'Direct: "We need to leave now," said the guide.\nReported: The guide said that they ______ to leave immediately.', o: ["need", "needed", "will need", "had needed"], a: 1 },
+      { q: 'Direct: "I didn\'t like the movie I watched last week," said Tom.\nReported: Tom said that he ______ the movie he had watched the previous week.', o: ["didn\'t like", "hadn\'t liked", "doesn\'t like", "hasn\'t liked"], a: 1 },
+      { q: 'Direct: "I am studying for my exam," said Maria.\nReported: Maria said that she ______ for her exam.', o: ["is studying", "was studying", "had been studying", "studies"], a: 1 },
+      { q: 'Direct: "I have been working here for five years," said John.\nReported: John said that he ______ there for five years.', o: ["has worked", "had worked", "had been working", "worked"], a: 2 },
+      { q: 'Direct: "We will have dinner at 7," they said.\nReported: They said that they ______ dinner at 7.', o: ["will have", "would have", "are going to have", "had"], a: 1 },
+      { q: 'Direct: "If I see her, I\'ll tell her the news," he said.\nReported: He said that if he ______ her, he ______ her the news.', o: ["sees / will tell", "saw / would tell", "would see / will tell", "saw / tell"], a: 1 }
+    ]
+  }
+];
+
+const LETTERS = ["A", "B", "C", "D"];
+const TOTAL_QUESTIONS = quizData.reduce((sum, s) => sum + s.questions.length, 0);
+
+// State: per-question { attempts: int, solved: bool, finalScore: number }
+let state = [];
+
+function initState() {
+  state = [];
+  let qid = 0;
+  quizData.forEach((section, si) => {
+    section.questions.forEach((q, qi) => {
+      state.push({ qid, si, qi, attempts: 0, solved: false, finalScore: 0 });
+      qid++;
+    });
+  });
+}
+
+function render() {
+  const container = document.getElementById('quizContainer');
+  container.innerHTML = '';
+  let qid = 0;
+  let globalNum = 0;
+  quizData.forEach((section, si) => {
+    const secEl = document.createElement('section');
+    secEl.className = 'section';
+    secEl.innerHTML = `<h2>${section.title}</h2>`;
+    section.questions.forEach((q, qi) => {
+      globalNum++;
+      const localQid = qid;
+      const qEl = document.createElement('div');
+      qEl.className = 'question';
+      qEl.id = `question-${qid}`;
+      qEl.innerHTML = `
+        <div class="q-header">
+          <span class="q-number">Q${globalNum}</span>
+          <span class="q-score" id="qscore-${qid}">1.00 pt</span>
+        </div>
+        <div class="q-text">${escapeHtml(q.q)}</div>
+        <div class="options" id="options-${qid}">
+          ${q.o.map((opt, i) => `
+            <button class="option" data-qid="${localQid}" data-opt="${i}" onclick="handleOption(${localQid}, ${i})">
+              <span class="opt-letter">${LETTERS[i]}</span>
+              <span class="opt-text">${escapeHtml(opt)}</span>
+            </button>
+          `).join('')}
+        </div>
+        <div class="feedback" id="feedback-${qid}"></div>
+      `;
+      secEl.appendChild(qEl);
+      qid++;
+    });
+    container.appendChild(secEl);
+  });
+  updateScoreDisplay();
+}
+
+function escapeHtml(text) {
+  const div = document.createElement('div');
+  div.textContent = text;
+  return div.innerHTML;
+}
+
+function handleOption(qid, optIdx) {
+  const s = state[qid];
+  if (s.solved) return;
+
+  const question = quizData[s.si].questions[s.qi];
+  const button = document.querySelector(`.option[data-qid="${qid}"][data-opt="${optIdx}"]`);
+  if (!button || button.disabled) return;
+
+  const feedbackEl = document.getElementById(`feedback-${qid}`);
+  const questionEl = document.getElementById(`question-${qid}`);
+
+  if (optIdx === question.a) {
+    // Correct
+    s.solved = true;
+    s.finalScore = Math.max(0, 1 - 0.25 * s.attempts);
+
+    button.classList.add('correct');
+    button.disabled = true;
+    // disable all remaining
+    document.querySelectorAll(`.option[data-qid="${qid}"]`).forEach(b => b.disabled = true);
+
+    questionEl.classList.add('solved');
+    if (s.attempts > 0) {
+      questionEl.classList.remove('solved');
+      questionEl.classList.add('locked-partial');
+    }
+
+    feedbackEl.className = 'feedback show correct';
+    if (s.attempts === 0) {
+      feedbackEl.innerHTML = `✓ Correct! +1.00 point`;
+    } else {
+      feedbackEl.innerHTML = `✓ Correct! You earned ${s.finalScore.toFixed(2)} points (${s.attempts} wrong attempt${s.attempts > 1 ? 's' : ''}).`;
+    }
+
+    const qScoreEl = document.getElementById(`qscore-${qid}`);
+    qScoreEl.textContent = `${s.finalScore.toFixed(2)} pt`;
+    qScoreEl.className = s.attempts === 0 ? 'q-score earned' : 'q-score partial';
+  } else {
+    // Wrong
+    s.attempts++;
+    button.classList.add('incorrect');
+    button.disabled = true;
+
+    const potentialScore = Math.max(0, 1 - 0.25 * s.attempts);
+    feedbackEl.className = 'feedback show incorrect';
+    feedbackEl.innerHTML = `✗ Not quite. -0.25 points. Try again! (Max possible: ${potentialScore.toFixed(2)} pt)`;
+
+    const qScoreEl = document.getElementById(`qscore-${qid}`);
+    qScoreEl.textContent = `${potentialScore.toFixed(2)} pt max`;
+    qScoreEl.className = 'q-score partial';
+  }
+
+  updateScoreDisplay();
+  checkCompletion();
+}
+
+function updateScoreDisplay() {
+  let totalScore = 0;
+  let answeredCount = 0;
+  let wrongCount = 0;
+  state.forEach(s => {
+    if (s.solved) {
+      totalScore += s.finalScore;
+      answeredCount++;
+    }
+    wrongCount += s.attempts;
+  });
+
+  document.getElementById('currentScore').textContent = totalScore.toFixed(2);
+  document.getElementById('answeredCount').textContent = answeredCount;
+  document.getElementById('wrongCount').textContent = wrongCount;
+
+  const pct = (answeredCount / TOTAL_QUESTIONS) * 100;
+  document.getElementById('progressFill').style.width = pct + '%';
+}
+
+function checkCompletion() {
+  const allSolved = state.every(s => s.solved);
+  if (allSolved) {
+    const totalScore = state.reduce((sum, s) => sum + s.finalScore, 0);
+    const banner = document.getElementById('completionBanner');
+    document.getElementById('finalScore').textContent = totalScore.toFixed(2);
+    const pct = (totalScore / TOTAL_QUESTIONS) * 100;
+    let msg = '';
+    if (pct >= 90) msg = 'Outstanding work! Your grammar is excellent.';
+    else if (pct >= 75) msg = 'Great job! Solid grasp of the material.';
+    else if (pct >= 60) msg = 'Good effort! Review the trickier topics.';
+    else msg = 'Keep practicing — review and try again.';
+    document.getElementById('finalMessage').textContent = msg;
+    banner.classList.add('show');
+    banner.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+}
+
+function resetQuiz() {
+  if (!confirm('Are you sure you want to reset the quiz? All progress will be lost.')) return;
+  document.getElementById('completionBanner').classList.remove('show');
+  initState();
+  render();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// init
+initState();
+render();
+</script>
+</body>
+</html>
